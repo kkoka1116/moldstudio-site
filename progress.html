@@ -47,6 +47,8 @@ input[type=range]{width:100%;accent-color:var(--acr);height:44px}
 #glmsg{position:absolute;left:16px;bottom:12px}
 .tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:15px}.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .seg button{flex:1}
+.nowt td{vertical-align:top}.nowt td:first-child{min-width:12em}
+@media(max-width:700px){.nowt thead{display:none}.nowt tr{display:grid;padding:10px 0;border-bottom:1px solid var(--rule)}.nowt td{border:0;padding:2px 0}.nowt td:nth-child(2)::before{content:"Before: ";font-weight:600}.nowt td:nth-child(3)::before{content:"How: ";font-weight:600}.nowt td:nth-child(4)::before{content:"Why: ";font-weight:600}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .play{font:600 16px Inter,sans-serif;border:2px solid var(--acr);color:var(--acr);background:transparent;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;width:max-content}
@@ -113,6 +115,22 @@ footer{font-size:14px;color:var(--mute)}
 </div>
 </header>
 
+
+<section class="band" id="now"><div class="wrap">
+<h2>What we can do now that we couldn't before</h2>
+<div class="tbl"><table class="nowt">
+<thead><tr><th>Now we can</th><th>Before</th><th>How</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><b>Check every plate with an independent second tool</b></td><td>Only MoldStudio checked its own plates</td><td>MedSpatial's palatekit re-measures each plate's wall, holes and fit on the clinic's computer</td><td>Two tools agreeing is stronger evidence a plate is safe to print: 46 of 48 real plates pass</td></tr>
+<tr><td><b>Build plates from segments moved as separate pieces</b></td><td>The whole scan was bent like rubber</td><td>Each segment is cut out along its ridge, moved by the plan, then joined into one gum surface and a solid plate</td><td>Closer to how the bone segments really move, and it exposes plans where segments would collide</td></tr>
+<tr><td><b>Measure how far segments really moved</b></td><td>We could only plan, not check</td><td>The follow-up scan is laid onto the first scan and each segment's shift is measured</td><td>First result: case B moved less than planned. This is how the plan learns from real tissue</td></tr>
+<tr><td><b>Say why a wall is thin</b></td><td>Only "too thin, don't print"</td><td>Each thin spot is labelled: scan edge, plate border, or tight anatomy</td><td>Tells you whether to rescan, move the border, or accept a thicker plate</td></tr>
+<tr><td><b>Report instead of crash on short scans</b></td><td>Scans missing the vestibule could crash the builder</td><td>The builder now says the cleft is outside the scanned area</td><td>A clear message instead of a dead end</td></tr>
+<tr><td><b>Run on every Mac and Windows</b></td><td>Apple Silicon Macs only</td><td>The same code builds natively for Intel Macs and Windows, free, on our own machines</td><td>Any clinic computer can run it</td></tr>
+<tr><td><b>Know who downloads and how the app is used</b></td><td>No sign-ups or usage data</td><td>Email sign-up before download; usage and crash reports with no scans, names or dates, off in one click</td><td>We can support users and see which steps cause trouble</td></tr>
+<tr><td><b>Show plans in 3D before building</b></td><td>Plans were numbers in a report</td><td>A viewer steps through each plate's pose, segment by segment</td><td>Clinicians can reject a plan before any plate is printed, as happened with the first two new-case plans</td></tr>
+</tbody></table></div>
+</div></section>
 
 <section class="band alt" id="v3d"><div class="wrap">
 <h2>Real 3D plates from our pipeline</h2>
