@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoldStudio progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday clinical: calm, few words, for clinicians in a meeting
+   IDEA the chairside view of a NAM series: the palate seen from below, a plate over it, stepping week by week
+   PICTURE a live schematic arch with the plate on it; a slider walks plate 0 to 6 for a unilateral or bilateral cleft
+   COLOUR white ground, plum ink #2a1630, gum pink #e7849a, acrylic blue #2f6fd6, red #d2232a for what is held back; night #1a1020
+   TYPE Source Serif 4 600 headings, Inter text
+   LAYOUT title over the live arch full width; then short bands: steps, progress, results, reality check, the safety gate, asks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1020);--ink:light-dark(#2a1630,#f1e8f3);--mute:light-dark(#6b5a70,#b9a7be);--gum:light-dark(#e7849a,#e7849a);--gum2:light-dark(#c95d77,#f0a2b4);--acr:light-dark(#2f6fd6,#7aa8f0);--red:light-dark(#d2232a,#ff6b6f);--pan:light-dark(#f7eef2,#26182d);--rule:light-dark(#ead9e0,#3a2a42)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html{overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+.sub{font-size:19px;color:var(--mute);margin-top:10px}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--pan)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+.fig{position:relative;aspect-ratio:600/420;background:var(--pan);border-radius:18px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;width:max-content}
+.seg button{font:600 16px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acr);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acr);height:44px}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(34px,4vw,48px);line-height:1;white-space:nowrap}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.read div{border-top:3px solid var(--acr);padding-top:8px}
+.read span{display:block;font-size:14px;color:var(--mute)}
+.fig3{position:relative;aspect-ratio:600/460;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#2b1d33),light-dark(#efe2e8,#140c19));border-radius:18px;overflow:hidden}
+#gl{position:absolute;inset:0}#gl canvas{display:block;width:100%!important;height:100%!important}
+#glmsg{position:absolute;left:16px;bottom:12px}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:15px}.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seg button{flex:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.play{font:600 16px Inter,sans-serif;border:2px solid var(--acr);color:var(--acr);background:transparent;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;width:max-content}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.steps button{font:600 16px Inter,sans-serif;text-align:left;border:2px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;min-height:88px;cursor:pointer}
+.steps button b{display:block;font-size:28px;font-family:"Source Serif 4",serif;color:var(--gum2)}
+.steps button[aria-selected=true]{border-color:var(--acr);box-shadow:inset 0 0 0 1px var(--acr)}
+.card{background:var(--bg);border-radius:16px;padding:20px 22px;border:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.card h3{color:var(--acr)}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:18px;position:relative}
+.tl:before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;background:var(--gum)}
+.tl div{position:relative;padding:30px 10px 0 0}
+.tl div:before{content:"";position:absolute;top:2px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--gum2)}
+.tl div.now:before{background:var(--acr);border-color:var(--acr)}
+.tl b{display:block;color:var(--gum2);font-size:15px}
+.tl p{font-size:15px;margin:2px 0 0}
+.bars{display:grid;gap:14px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center}
+.track{height:22px;background:var(--pan);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--acr);border-radius:6px;transition:width .8s}
+.fill.r{background:var(--red)}
+.val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.dumb{display:grid;gap:18px;margin-top:12px}
+.dumb .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center}
+.line{position:relative;height:28px}
+.line .axis{position:absolute;left:0;right:0;top:13px;height:2px;background:var(--rule)}
+.line .seg2{position:absolute;top:11px;height:6px;background:var(--gum)}
+.line .pt{position:absolute;top:4px;width:20px;height:20px;border-radius:50%;margin-left:-10px}
+.line .pt.p{border:4px solid var(--acr);background:var(--bg)}
+.line .pt.m{background:var(--gum2)}
+.line span{position:absolute;top:-16px;font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.verdict{border-radius:16px;padding:22px;color:#fff;background:var(--acr);transition:background .3s}
+.verdict.no{background:var(--red)}
+.verdict b{display:block;font-family:"Source Serif 4",serif;font-size:30px}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:14px}
+.asks div{background:var(--bg);border-radius:14px;padding:16px 18px;border-left:6px solid var(--gum2)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.hero,.two,.card,.gate{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.tl{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}.tl:before{display:none}}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.tl{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 5.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.fill,.verdict{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>MoldStudio: a whole NAM plate series from one scan</h1>
+<p class="sub">Progress update, December 2026. Start with the drawing to see the idea, then turn the real 3D plates below.</p>
+<div class="hero">
+<div class="fig"><svg id="arch" role="img" aria-label="Palate seen from below with the plate over it"></svg></div>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Cleft type"><button id="bU" aria-pressed="true">Unilateral</button><button id="bB" aria-pressed="false">Bilateral</button></div>
+<label for="k"><b>Plate <span id="kv">0</span> of 6</b> <span class="note" id="kd">fitted 1 week after the scan</span></label>
+<input type="range" id="k" min="0" max="6" step="1" value="0">
+<button class="play" id="play">Play the series</button>
+<div class="read"><div><span id="l1">Cleft gap</span><b class="big" id="v1">12.0 mm</b></div><div><span id="l2">Moved this plate</span><b class="big" id="v2">0.0 mm</b></div></div>
+<p id="say" style="margin:0"></p>
+<div class="legend"><span><i style="background:var(--gum)"></i>Gum pad segments</span><span><i style="background:var(--acr);opacity:.45"></i>The plate</span><span><i style="border:2px dashed var(--mute)"></i>Where plate 0 started</span></div>
+<p class="note" style="margin:0">A drawing, not a patient. Movements follow published NAM patterns, and no plate asks for more than 1 mm.</p>
+</div>
+</div>
+</div>
+</header>
+
+
+<section class="band alt" id="v3d"><div class="wrap">
+<h2>Real 3D plates from our pipeline</h2>
+<p>These plates were built and checked by the same tools we run on patient scans, on computer-made infant arches (no patient data). Drag to turn, scroll to zoom, and step through the series.</p>
+<div class="hero" style="margin-top:14px">
+<div class="fig3"><div id="gl" aria-label="3D view of the arch and plate"></div><div id="glmsg" class="note">Loading the 3D plates…</div></div>
+<div class="ctl">
+<div class="seg" role="group" aria-label="Case"><button id="cU" aria-pressed="true">Unilateral</button><button id="cB" aria-pressed="false">Bilateral</button></div>
+<label for="s3"><b>Step <span id="s3v">0</span> of <span id="s3n">3</span></b> <span class="note" id="s3d">the arch before treatment</span></label>
+<input type="range" id="s3" min="0" max="3" step="1" value="0">
+<div class="seg" role="group" aria-label="Show"><button id="tP" aria-pressed="true">Plate on</button><button id="tG" aria-pressed="true">Ghost of step 0</button></div>
+<div class="seg" role="group" aria-label="View"><button id="vB">From below</button><button id="vF">Front</button><button id="vS">Side</button></div>
+<div class="read"><div><span>Thinnest wall</span><b class="big" id="m1">–</b></div><div><span>Seated within 0.3 mm</span><b class="big" id="m2">–</b></div></div>
+<p id="m3" style="margin:0"></p>
+<div class="tbl"><table id="mt"></table></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How it works, in five steps</h2>
+<p>The software proposes each step. The clinician checks it, changes it if needed, and approves it before the next step builds on it.</p>
+<div class="steps" role="tablist" id="steps"></div>
+<div class="card" id="stepcard" role="tabpanel"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Four months of progress</h2>
+<div class="tl">
+<div><b>Summer</b><p>The engine: turning a scan into a smooth, editable surface and a printable shell.</p></div>
+<div><b>September</b><p>The whole series in one command. Plates checked against the ones you delivered.</p></div>
+<div><b>October</b><p>Segments move as separate pieces. Literature review on infant tissue response.</p></div>
+<div><b>November</b><p>Builds for every Mac and Windows. Download page with sign-up. Two new cases planned.</p></div>
+<div><b>Early December</b><p>An outside checker (MedSpatial's palatekit) tests our plates on real cases.</p></div>
+<div class="now"><b>Now</b><p>First measurement of how real segments moved against the plan.</p></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>The plates pass their checks</h2>
+<p>Every plate is checked for wall thickness, holes and loose pieces before it can be printed. These are the results so far.</p>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:14px">Practice arches are computer-made infant palates. Real cases ran only on the clinic's own computers; no scan left them, and only totals are shown.</p>
+</div>
+<div>
+<h2>And they are fast</h2>
+<p>Time to build a whole series, before and after this autumn's speed-up. Every plate came out identical.</p>
+<div class="bars" id="speed"></div>
+<h3 style="margin-top:28px">What still fails</h3>
+<p>Not the plates. Joining the moved segments back into one gum surface used to fail on real scans; the newest checker now closes it into one piece on all three cases tried. What remains is segments that overlap as a plan closes the cleft, and a fold-repair tool that is still too slow on real scans.</p>
+</div>
+</div></section>
+
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Real cases, in totals</h2>
+<p>Seven case plans, checked by MedSpatial's independent checker (palatekit 0.3.1) on the clinic's computers, 14 December. Some plans are for the same child, so they are not seven patients.</p>
+<div class="tbl"><table>
+<thead><tr><th>What was checked</th><th class="n">Result</th></tr></thead>
+<tbody>
+<tr><td>Plates passing every plate check</td><td class="n">46 of 48</td></tr>
+<tr><td>Thinnest wall on passing plates</td><td class="n">1.50 to 1.60 mm</td></tr>
+<tr><td>Plates needing a hand fix</td><td class="n">0</td></tr>
+<tr><td>Build time per plate</td><td class="n">2 to 11 min</td></tr>
+<tr><td>Joined gum surface closed and in one piece (newest checker, 0.3.2, 3 cases)</td><td class="n">3 of 3</td></tr>
+<tr><td>Fold repair finished on real scans</td><td class="n">4 of 15</td></tr>
+</tbody></table></div>
+<p class="note">Where a whole step still fails, it is never the plate: the moved segments overlap as the plan closes the cleft (up to 193 mm³ on one plan), which is a planning question for the clinician.</p>
+</div>
+<div>
+<h2>What every plate is checked for</h2>
+<div class="tbl"><table>
+<thead><tr><th>Check</th><th>Why it matters at the chair</th></tr></thead>
+<tbody>
+<tr><td>Wall at least 1.5 mm everywhere</td><td>A thin spot can crack in the mouth.</td></tr>
+<tr><td>One solid piece, no holes</td><td>A loose fragment is a choking risk.</td></tr>
+<tr><td>Same shape after saving and reloading</td><td>What prints is what was checked.</td></tr>
+<tr><td>Sits on the gum pad</td><td>Share of the plate within 0.3 mm of the tissue.</td></tr>
+<tr><td>Moves at most 1 mm per plate</td><td>Within the pace published for NAM.</td></tr>
+<tr><td>Segments do not run into each other</td><td>The plan must be physically possible.</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Reality check: the segments moved less than planned</h2>
+<p>Case B (bilateral) after plate 2. We placed the follow-up scan on the first one and measured each segment's movement.</p>
+<div class="dumb" id="dumb"></div>
+<div class="legend" style="margin-top:14px"><span><i style="border:3px solid var(--acr);border-radius:50%"></i>Planned</span><span><i style="background:var(--gum2);border-radius:50%"></i>Measured</span></div>
+</div>
+<div>
+<h3 style="margin-top:8px">What this tells us</h3>
+<ul>
+<li>The premaxilla moved about two thirds of the plan; the laterals much less.</li>
+<li>The premaxilla also rose 3.5 mm, which the plan does not model yet.</li>
+<li>One measurement is not a trend. A follow-up scan at every plate change is how the planner learns how infant tissue really responds.</li>
+</ul>
+<p class="note">Case A's follow-up fit was too loose to trust, so it is left out.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Try the safety gate</h2>
+<div class="gate">
+<div>
+<p>A plate thinner than 1.5 mm anywhere is held back, not quietly patched. The thinnest spot is usually where the scan stops before the vestibule, so there is no tissue for the wall to sit on.</p>
+<label for="w"><b>Thinnest wall on this plate: <span id="wv">2.0</span> mm</b></label>
+<input type="range" id="w" min="0.4" max="2.4" step="0.05" value="2.0">
+</div>
+<div class="verdict" id="verdict" aria-live="polite"><b>OK to print</b><span>The plate ships with its report.</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How the clinical team can help</h2>
+<div class="asks">
+<div><h3>Scan into the vestibule</h3><p>Scans that reach the fold between gum and lip give the plate a wall to stand on.</p></div>
+<div><h3>Scan at every plate change</h3><p>Each one shows how far the segments really moved.</p></div>
+<div><h3>Paint the segments</h3><p>A clinician's marks beat the automatic ones.</p></div>
+<div><h3>Note the elastic pull</h3><p>The real force on the retention arms is a number no one has published.</p></div>
+</div>
+</div></section>
+
+<footer class="band alt"><div class="wrap"><p>MoldStudio is not a cleared medical device. Every number it reports is a measurement for the treating clinician to weigh. No patient data is on this page; patients are referred to by letter.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('arch');
+const A=t=>[300+230*t,70+270*(1-t*t)];
+const path=(a,b)=>{let d='';for(let i=0;i<=24;i++){const t=a+(b-a)*i/24,[x,y]=A(t);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+let type='U';
+const plan={
+U:{gap:[12,10.8,9.8,8.9,8.2,7.6,7.1],say:['Plate 0 fits the gum pad as it is today.','The lesser segment starts toward the greater.','Most of the closing happens in the first weeks.','The gap keeps closing, about 1 mm a week.','Movement slows as the segments near each other.','Each plate still asks for less than 1 mm.','Ready for lip repair: what is left is reported, not hidden.']},
+B:{wid:[0,0.8,1.7,2.5,2.3,2.1,2.0],ret:[0,0.5,1.0,1.5,2.4,3.2,4.0],say:['Plate 0 fits the gum pad as it is today.','The lateral segments start to widen to make room.','The laterals keep widening; the premaxilla starts back.','Laterals widened about 2.5 mm each.','Now the premaxilla comes back between them.','The laterals ease back in a little.','Premaxilla 4 mm back, kept level.']}};
+const dates=['fitted 1 week after the scan','week 2','week 3','week 4','week 5','week 6','week 7'];
+function seg(a,b,rot,px,py,dy){return `<g transform="translate(0 ${dy||0}) rotate(${rot} ${px} ${py})"><path d="${path(a,b)}" stroke="var(--acr)" stroke-opacity=".35" stroke-width="74" fill="none" stroke-linecap="round"/><path d="${path(a,b)}" stroke="var(--gum)" stroke-width="40" fill="none" stroke-linecap="round"/><path d="${path(a,b)}" stroke="var(--gum2)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>`}
+function draw(k){
+let g='',ghost='',L=Math.hypot(...[A(0.4)[0]-A(1)[0],A(0.4)[1]-A(1)[1]]);
+const lbl=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-family="Inter" fill="var(--ink)" style="paint-order:stroke;stroke:var(--pan);stroke-width:5px">${s}</text>`;
+g+=`<path d="${path(-0.95,0.95)}" fill="var(--acr)" fill-opacity=".12" stroke="none"/>`;
+if(type==='U'){
+const p=plan.U,d=p.gap[0]-p.gap[k],ppm=(A(0.4)[0]-A(0.12)[0])/12/1.0;
+const aL=(0.6*d*ppm/L)*180/Math.PI*1.25,aG=-(0.4*d*ppm/L)*180/Math.PI*1.25;
+ghost=`<path d="${path(-1,0.12)} M${A(0.4).join(' ')} ${path(0.4,1).slice(1)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>`;
+g+=seg(-1,0.12,aG,...A(-1))+seg(0.4,1,aL,...A(1));
+g+=lbl(120,250,'Greater segment')+lbl(480,250,'Lesser segment')+lbl(300,32,'Back of the palate')+lbl(355,405,'Cleft');
+$('l1').textContent='Cleft gap';$('v1').textContent=p.gap[k].toFixed(1)+' mm';
+$('v2').textContent=(k?(p.gap[k-1]-p.gap[k]):0).toFixed(1)+' mm';
+}else{
+const p=plan.B,ppm=7,Lb=Math.hypot(A(-0.32)[0]-A(-1)[0],A(-0.32)[1]-A(-1)[1]);
+const a=(p.wid[k]*ppm/Lb)*180/Math.PI;
+const dy=46-p.ret[k]*ppm;
+ghost=`<path d="${path(-1,-0.32)} M${A(0.32).join(' ')} ${path(0.32,1).slice(1)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6" fill="none"/><g transform="translate(0 46)"><path d="${path(-0.17,0.17)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6" fill="none"/></g>`;
+g+=seg(-1,-0.32,a,...A(-1))+seg(0.32,1,-a,...A(1))+seg(-0.17,0.17,0,300,340,dy);
+g+=lbl(105,250,'Lateral')+lbl(495,250,'Lateral')+lbl(300,32,'Back of the palate')+lbl(300,Math.min(414,340+dy+42),'Premaxilla');
+$('l1').textContent='Premaxilla brought back';$('v1').textContent=p.ret[k].toFixed(1)+' mm';
+$('l2').textContent='Each lateral widened';$('v2').textContent=p.wid[k].toFixed(1)+' mm';
+}
+if(type==='U')$('l2').textContent='Closed by this plate';
+svg.setAttribute('viewBox','0 0 600 420');
+svg.innerHTML=ghost+g;
+$('kv').textContent=k;$('kd').textContent=dates[k];$('say').textContent=plan[type].say[k];
+}
+const K=$('k');K.oninput=()=>draw(+K.value);
+const setT=t=>{type=t;$('bU').setAttribute('aria-pressed',t==='U');$('bB').setAttribute('aria-pressed',t==='B');draw(+K.value)};
+$('bU').onclick=()=>setT('U');$('bB').onclick=()=>setT('B');
+let timer=null;
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='Play the series';return}
+K.value=0;draw(0);$('play').textContent='Pause';timer=setInterval(()=>{const v=+K.value+1;if(v>6){clearInterval(timer);timer=null;$('play').textContent='Play the series';return}K.value=v;draw(v)},900)};
+draw(0);
+
+const S=[
+['Scan','Bring in the scan','Any intraoral scan file, including 3Shape case files. Scanner flaps can be brushed away.','Confirm the cleft side and that this is the upper arch. Left and right cannot be read from the scan alone.'],
+['Anatomy','Find the segments','The software finds the cleft type, the ridge crest, the cleft ends and each segment, with measurements.','Check the picture. Paint or correct the segments by hand; your marks always win.'],
+['Plan','Plan the movement','Moves each segment toward a target arch, at most 1 mm per plate, timed to the surgery date. Anything it cannot reach in time is reported.','Adjust amounts, direction and pace to match how you treat.'],
+['Plates','Build the plates','Builds every plate: 2 mm acrylic wall, the cleft blocked out like wax, retention arms, each one checked before it can print.','Review each plate and its report, then export for printing.'],
+['Follow-up','Check what happened','Places the next scan, or a delivered plate, onto the first scan and maps what moved and where the plate touched.','Compare the real movement with the plan and adjust the next plates.']];
+$('steps').innerHTML=S.map((s,i)=>`<button role="tab" id="st${i}" aria-selected="${i===0}"><b>${i+1}</b>${s[0]}</button>`).join('');
+const show=i=>{S.forEach((s,j)=>$('st'+j).setAttribute('aria-selected',i===j));$('stepcard').innerHTML=`<div><h3>${S[i][1]}</h3><p>${S[i][2]}</p></div><div><h3>What the clinician does</h3><p>${S[i][3]}</p></div>`};
+S.forEach((s,i)=>$('st'+i).onclick=()=>show(i));show(0);
+
+const B=[['Practice arches, latest checker',180,180],['Real case plans, all 7 projects',46,48],['Real cases A and B, earlier checker',23,26],['Automated tests on the reference Mac',1239,1239]];
+$('bars').innerHTML=B.map(b=>`<div class="bar"><span>${b[0]}</span><div class="track"><div class="fill" style="width:${(100*b[1]/b[2]).toFixed(1)}%"></div></div><span class="val">${b[1]} of ${b[2]}</span></div>`).join('');
+const T=[['Case A, before',964],['Case A, now',292],['Case B, before',5767],['Case B, now',704]];
+$('speed').innerHTML=T.map(t=>`<div class="bar"><span>${t[0]}</span><div class="track"><div class="fill ${t[0].includes('before')?'r':''}" style="width:${(100*t[1]/5767).toFixed(1)}%"></div></div><span class="val">${t[1]>=120?Math.round(t[1]/60)+' min':t[1]+' s'}</span></div>`).join('');
+const D=[['Premaxilla',2.0,1.28],['Left lateral',2.0,0.42],['Right lateral',2.0,0.94]];
+const X=v=>(v/2.4*100).toFixed(1)+'%';
+$('dumb').innerHTML=D.map(d=>`<div class="row"><span>${d[0]}</span><div class="line"><div class="axis"></div><div class="seg2" style="left:${X(d[2])};width:calc(${X(d[1])} - ${X(d[2])})"></div><div class="pt m" style="left:${X(d[2])}"></div><span style="left:${X(d[2])}">${d[2].toFixed(2)} mm</span><div class="pt p" style="left:${X(d[1])}"></div><span style="left:${X(d[1])}">${d[1].toFixed(1)} mm</span></div></div>`).join('');
+
+const W=$('w');W.oninput=()=>{const v=+W.value;$('wv').textContent=v.toFixed(2);const ok=v>=1.5;$('verdict').className='verdict'+(ok?'':' no');$('verdict').innerHTML=ok?'<b>OK to print</b><span>The plate ships with its report.</span>':'<b>Held back</b><span>A "not for print" note is saved beside it, and the export refuses it. The report says why the wall is thin.</span>'};
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const host=$('gl');let D=null,cs='uclp_0003',step=0,showP=true,showG=true;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));host.appendChild(R.domElement);
+const S=new THREE.Scene();const C=new THREE.PerspectiveCamera(32,1,1,1000);
+const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;
+S.add(new THREE.HemisphereLight(0xffffff,0x553344,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(30,-40,-60);S.add(dl);const dl2=new THREE.DirectionalLight(0xffffff,0.35);dl2.position.set(-40,60,40);S.add(dl2);
+const SEGC=[0xe7849a,0xd9a066,0x9a7fd1];
+const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.v,3));g.setIndex(o.f);g.computeVertexNormals();return g};
+let grp=new THREE.Group();S.add(grp);let cache={};
+function build(){const d=D[cs];if(cache[cs])return cache[cs];
+const segs=d.segs.map((sg,i)=>{const m=new THREE.Mesh(geo(sg),new THREE.MeshStandardMaterial({color:SEGC[i%3],roughness:.6,side:THREE.DoubleSide}));m.matrixAutoUpdate=false;const gm=new THREE.Mesh(m.geometry,new THREE.MeshBasicMaterial({color:0x6b5a70,wireframe:true,transparent:true,opacity:.12}));return{m,gm,id:sg.id}});
+const c=d.center;const plates=d.plates.map(p=>p?new THREE.Mesh(geo(p),new THREE.MeshStandardMaterial({color:0x2f6fd6,transparent:true,opacity:.42,roughness:.25,metalness:.05,side:THREE.DoubleSide,depthWrite:false})):null);
+return cache[cs]={segs,plates,c}}
+function setM(m,M,c){const a=new THREE.Matrix4();a.set(...M.flat());const t1=new THREE.Matrix4().makeTranslation(c[0],c[1],c[2]),t2=new THREE.Matrix4().makeTranslation(-c[0],-c[1],-c[2]);m.matrix.copy(t2.multiply(a).multiply(t1));m.matrixWorldNeedsUpdate=true}
+function show(){if(!D)return;const d=D[cs],b=build();S.remove(grp);grp=new THREE.Group();S.add(grp);
+b.segs.forEach(s=>{setM(s.m,d.T[step][String(s.id)],b.c);grp.add(s.m);if(showG&&step>0){s.gm.matrixAutoUpdate=false;s.gm.matrix.identity();grp.add(s.gm)}});
+const pl=b.plates[step]||null;if(showP&&pl)grp.add(pl);
+const n=d.T.length-1;$('s3').max=n;$('s3n').textContent=n;$('s3v').textContent=step;
+$('s3d').textContent=step?('plate '+step+(step===n?', the last':'')):'the arch before treatment';
+const m=d.metrics[step];$('m1').textContent=m.wall?m.wall.toFixed(2)+' mm':'–';$('m2').textContent=m.seat?Math.round(m.seat*100)+' %':'–';
+$('m3').textContent=step?(m.passed?'Passed every check: one solid piece, wall over 1.5 mm, same after reload, no segment collisions.':'Held back.'):(d.kind==='Unilateral'?'Two segments. The plan corrects the collapsed segments over the steps.':'Premaxilla and two laterals. The plan brings the premaxilla back between them.');
+const names=Object.keys(m.move);$('mt').innerHTML='<thead><tr><th>Segment</th><th class="n">Moved so far</th><th class="n">This step</th></tr></thead><tbody>'+names.map(k=>{const prev=step?d.metrics[step-1].move[k]:0;return '<tr><td>'+k+'</td><td class="n">'+m.move[k].toFixed(2)+' mm</td><td class="n">'+(m.move[k]-prev).toFixed(2)+' mm</td></tr>'}).join('')+'</tbody>';}
+function view(w){const r=95;if(w==='B'){C.position.set(0,0,-r);C.up.set(0,-1,0)}else if(w==='F'){C.position.set(0,r,-r*0.35);C.up.set(0,0,1)}else{C.position.set(r,0,-r*0.25);C.up.set(0,0,1)}O.target.set(0,4,0);C.lookAt(O.target);O.update()}
+function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(host);size();view('B');
+(function loop(){O.update();R.render(S,C);requestAnimationFrame(loop)})();
+const pick=k=>{cs=k;step=0;$('s3').value=0;$('cU').setAttribute('aria-pressed',k==='uclp_0003');$('cB').setAttribute('aria-pressed',k!=='uclp_0003');show()};
+$('cU').onclick=()=>pick('uclp_0003');$('cB').onclick=()=>pick('bclp_0005');
+$('s3').oninput=e=>{step=+e.target.value;show()};
+$('tP').onclick=()=>{showP=!showP;$('tP').setAttribute('aria-pressed',showP);show()};
+$('tG').onclick=()=>{showG=!showG;$('tG').setAttribute('aria-pressed',showG);show()};
+$('vB').onclick=()=>view('B');$('vF').onclick=()=>view('F');$('vS').onclick=()=>view('S');
+fetch('plates.json').then(r=>r.json()).then(j=>{D=j;$('glmsg').textContent='Computer-made arches; plates built by palatekit 0.3.1, simplified for the web.';show()}).catch(()=>{$('glmsg').textContent='The 3D plates could not load.'});
+}
+</script>
+</body>
+</html>
