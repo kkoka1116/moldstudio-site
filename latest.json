@@ -1,11 +1,11 @@
 {
  "algorithm_version": 6,
- "build_id": "alpha-904a2300ebee",
- "notes": "Growth is paced by the infant's age at the scan, from the growth curves of healthy newborns (Bruggink 2019): key-pose growth phases, the unilateral closure's growth, and a check of the arch against healthy infants on the Anatomy step. Algorithm version 6: a case opened in this update asks to be re-approved and its plates rebuilt; delivered plates are unchanged. Finish a case in progress before updating.",
- "published": "2026-11-10",
- "sequence": 8,
- "sha256": "4d11286b74b31554eb9b33c3655086a3d1d37ff1eddb67ecc500060bff7b722f",
- "size": 254995619,
- "url": "https://github.com/kkoka1116/moldstudio-site/releases/download/r8/MoldStudio-Alpha4-macOS-arm64.zip",
+ "build_id": "alpha-1aa16fe5af7d",
+ "notes": "A cleaner download: the unzipped folder now holds only the app, a Read Me First and a guides folder. Crash reports join the usage log (turn usage off under Help). Same algorithm version 6 as the 10 November update: no case needs re-approval.",
+ "published": "2026-12-18",
+ "sequence": 9,
+ "sha256": "2d15a43abd8a91883bd1f367589552734454e765a2fdd79d21b4cdb8abf9d1b8",
+ "size": 255007213,
+ "url": "https://github.com/kkoka1116/moldstudio-site/releases/download/r9/MoldStudio-macOS-arm64.zip",
  "version": "0.1.0"
 }
