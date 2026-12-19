@@ -1,11 +1,11 @@
 {
  "algorithm_version": 6,
- "build_id": "alpha-1aa16fe5af7d",
- "notes": "A cleaner download: the unzipped folder now holds only the app, a Read Me First and a guides folder. Crash reports join the usage log (turn usage off under Help). Same algorithm version 6 as the 10 November update: no case needs re-approval.",
+ "build_id": "alpha-700befc94656",
+ "notes": "The download now holds only the app, a Read Me First and a Guides folder of plain text; try the app with Help > Import the demonstration scan. Same algorithm version 6: no case needs re-approval.",
  "published": "2026-12-18",
- "sequence": 9,
- "sha256": "2d15a43abd8a91883bd1f367589552734454e765a2fdd79d21b4cdb8abf9d1b8",
- "size": 255007213,
- "url": "https://github.com/kkoka1116/moldstudio-site/releases/download/r9/MoldStudio-macOS-arm64.zip",
+ "sequence": 10,
+ "sha256": "36a22f70fca7566186d00f7b185b95fd4d683505df5dc55dfc54ea89669da052",
+ "size": 254954302,
+ "url": "https://github.com/kkoka1116/moldstudio-site/releases/download/r10/MoldStudio-macOS-arm64.zip",
  "version": "0.1.0"
 }
